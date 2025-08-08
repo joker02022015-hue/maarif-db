@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>تسجيل الدخول | نظام منارات الأداء</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- تضمين خطوط النظام: Cairo للعربية، Poppins للعناصر العامة -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Poppins:wght@400;500&display=swap" />
+  <style>
+    /* تجاوز الخط الافتراضي واستخدام خطوط النظام */
+    * {
+      font-family: 'Cairo', 'Poppins', sans-serif !important;
+    }
+
+    /* تحسينات طفيفة للحفاظ على التناسق مع باقي النظام */
+    .login h2 {
+      font-size: 2.5em;
+      font-weight: 600;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .login .inputBox input::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 1.1em;
+    }
+
+    .login .group a {
+      font-size: 1.1em;
+      color: #fff;
+      text-decoration: none;
+    }
+
+    .login .group a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <section>
+    <div class="container">
+      <div id="scene">
+        <div class="layer" data-depth-x="-0.5" data-depth-y="0.25"><img src="img/moon.png" alt="قمر"></div>
+        <div class="layer" data-depth-x="0.15"><img src="img/mountains02.png" alt="جبال 2"></div>
+        <div class="layer" data-depth-x="0.25"><img src="img/mountains01.png" alt="جبال 1"></div>
+        <div class="layer" data-depth-x="-0.25"><img src="img/road.png" alt="طريق"></div>
+      </div>
+    </div>
+
+    <div class="login">
+      <h2>تسجيل الدخول</h2>
+      <div class="inputBox">
+        <input type="email" placeholder="البريد الإلكتروني" id="username" required />
+      </div>
+      <div class="inputBox">
+        <input type="password" placeholder="كلمة المرور" id="password" required />
+      </div>
+      <div class="inputBox">
+        <input type="submit" value="تسجيل الدخول" id="btn" />
+      </div>
+      <div class="group">
+        <a href="#">نسيت كلمة المرور؟</a>
+        <a href="#">إنشاء حساب</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- تحميل مكتبة Parallax -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/parallax/3.1.0/parallax.min.js" integrity="sha512-/6TZODGjYL7M8qb7P6SflJB/nTGE79ed1RfJk3dfm/Ib6JwCT4+tOfrrseEHhxkIhwG8jCl+io6eaiWLS/UX1w==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  
+  <!-- ملف الأسكربت الخاص بك بدون تغيير -->
+  <script src="script.js"></script>
+
+  <script>
+    // تعديل بسيط داخل نفس منطقك للتأكد من التوجيه الصحيح
+    document.getElementById('btn').addEventListener('click', async function (e) {
+      e.preventDefault();
+
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+
+      if (username.trim() === "" || password.trim() === "") {
+        alert("من فضلك أدخل البريد الإلكتروني وكلمة المرور.");
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ username, password }),
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          // حفظ بيانات المستخدم كما هي في ملفك
+          localStorage.setItem('isLoggedIn', 'true');
+          localStorage.setItem('userRole', result.user.role);
+          localStorage.setItem('user', JSON.stringify(result.user)); // مهم لعرض الاسم لاحقًا
+
+          // التوجيه إلى صفحة التقييم
+          window.location.href = '../index.html';
+        } else {
+          alert(result.message || "خطأ في البريد الإلكتروني أو كلمة المرور.");
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        alert('حدث خطأ أثناء الاتصال بالخادم. حاول مرة أخرى.');
+      }
+    });
+  </script>
+</body>
+</html>

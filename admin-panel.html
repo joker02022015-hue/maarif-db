@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة التحكم الإدارية | نظام منارات الأداء</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .tab-content {
+      padding: 20px;
+      margin: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+    }
+    .btn {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      margin: 5px;
+    }
+    .btn-warning {
+      background: #f39c12;
+      color: white;
+    }
+    .btn-danger {
+      background: #e74c3c;
+      color: white;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    table th, table td {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 12px;
+      text-align: right;
+      color: white;
+    }
+    table th {
+      background: rgba(52, 152, 219, 0.2);
+    }
+    .table-container {
+      margin: 20px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <div class="logo"><img src="images/logo.png" alt="Logo" class="logo-img"></div>
+      <nav class="menu">
+        <ul>
+          <li><a href="index.html"><i class="fas fa-home"></i><span>الرئيسية</span></a></li>
+          <li class="active"><a href="#"><i class="fas fa-cogs"></i><span>الإدارة</span></a></li>
+          
+          <!-- عرض البيانات -->
+          <li><a href="#" onclick="showTab('users')"><i class="fas fa-users"></i><span>عرض المستخدمين</span></a></li>
+          <li><a href="#" onclick="showTab('employees')"><i class="fas fa-user-tie"></i><span>عرض الموظفين</span></a></li>
+          <li><a href="#" onclick="showTab('tools')"><i class="fas fa-toolbox"></i><span>عرض الأدوات</span></a></li>
+          
+          <!-- إضافة بيانات جديدة -->
+          <li><a href="manage-users.html"><i class="fas fa-user-plus"></i><span>إضافة مستخدم</span></a></li>
+          <li><a href="manage-employees.html"><i class="fas fa-user-tie"></i><span>إضافة موظف</span></a></li>
+          <li><a href="manage-tools.html"><i class="fas fa-toolbox"></i><span>إضافة أداة</span></a></li>
+        </ul>
+      </nav>
+      <div class="profile">
+        <div class="avatar"><img src="images/user.png" alt="صورة المستخدم"></div>
+        <div class="user-info">
+          <h3 id="userName">جارٍ التحميل...</h3>
+          <p id="userRole">مُستخدم</p>
+        </div>
+      </div>
+    </aside>
+    <main class="content">
+      <header><h1>لوحة التحكم الإدارية</h1></header>
+
+      <!-- تبويب: المستخدمون -->
+      <div id="users" class="tab-content">
+        <h3>المستخدمون</h3>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>الاسم</th>
+                <th>البريد</th>
+                <th>الدور</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="usersList"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- تبويب: الموظفون -->
+      <div id="employees" class="tab-content">
+        <h3>الموظفون</h3>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>الاسم</th>
+                <th>الرقم</th>
+                <th>الوظيفة</th>
+                <th>الفرع</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="employeesList"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- تبويب: أدوات التقييم -->
+      <div id="tools" class="tab-content">
+        <h3>أدوات التقييم</h3>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>الاسم</th>
+                <th>الوصف</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="toolsList"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      loadUserData();
+      checkAdminAccess();
+      showTab('users');
+      loadUsers();
+      loadEmployees();
+      loadTools();
+    });
+
+    function loadUserData() {
+      const user = JSON.parse(localStorage.getItem('user'));
+      if (user) {
+        document.getElementById('userName').textContent = user.name;
+        document.getElementById('userRole').textContent = user.role === 'admin' ? 'مدير' : user.role;
+      }
+    }
+
+    function checkAdminAccess() {
+      const user = JSON.parse(localStorage.getItem('user'));
+      if (!user || user.role !== 'admin') {
+        alert('غير مصرح لك بالوصول إلى هذه الصفحة');
+        window.location.href = 'index.html';
+      }
+    }
+
+    function showTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      document.getElementById(tabId).classList.add('active');
+      
+      if (tabId === 'users') loadUsers();
+      else if (tabId === 'employees') loadEmployees();
+      else if (tabId === 'tools') loadTools();
+    }
+
+    // === إدارة المستخدمين ===
+    function loadUsers() {
+      console.log('جارٍ جلب المستخدمين من /api/users');
+      fetch('/api/users')
+        .then(res => {
+          console.log('الاستجابة من /api/users:', res.status, res.statusText);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then(users => {
+          console.log('البيانات المستلمة من /api/users:', users);
+          const tbody = document.getElementById('usersList');
+          tbody.innerHTML = '';
+          
+          if (!Array.isArray(users)) {
+            console.error('البيانات ليست مصفوفة:', users);
+            alert('هيكل البيانات غير صحيح من السيرفر');
+            return;
+          }
+
+          users.forEach(user => {
+            // دعم أسماء حقول مرنة
+            const name = user.name || user.username || user.full_name || 'مستخدم غير معروف';
+            const email = user.email || 'غير محدد';
+            
+            // تحويل الدور إلى لغة بشرية
+            let roleAr = 'مُستخدم';
+            if (user.role === 'admin') roleAr = 'مدير';
+            else if (user.role === 'teacher') roleAr = 'معلم';
+            else if (user.role === 'evaluator') roleAr = 'مقيم';
+            else if (user.role === 'employee') roleAr = 'موظف';
+            else if (user.role === 'external') roleAr = 'خارجي';
+            else if (user.role) roleAr = user.role;
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${name}</td>
+              <td>${email}</td>
+              <td>${roleAr}</td>
+              <td>
+                <button class="btn btn-warning" onclick="editUser(${user.id})">تعديل</button>
+                <button class="btn btn-danger" onclick="deleteUser(${user.id})">حذف</button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        })
+        .catch(err => {
+          console.error('❌ خطأ في جلب المستخدمين:', err);
+          alert('فشل في جلب المستخدمين. تأكد من هيكل جدول `users` في قاعدة البيانات.');
+        });
+    }
+
+    function editUser(id) {
+      window.location.href = `manage-users.html?userId=${id}`;
+    }
+
+    function deleteUser(id) {
+      if (confirm('هل أنت متأكد من حذف هذا المستخدم؟')) {
+        fetch(`/api/users/${id}`, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' }
+        })
+        .then(res => {
+          if (res.ok) {
+            alert('تم الحذف بنجاح');
+            loadUsers();
+          } else {
+            alert('فشل في الحذف');
+          }
+        })
+        .catch(err => {
+          console.error('خطأ في الحذف:', err);
+          alert('اتصال غير متاح');
+        });
+      }
+    }
+
+    // === إدارة الموظفين ===
+    function loadEmployees() {
+      fetch('/api/employees')
+        .then(res => res.json())
+        .then(employees => {
+          const tbody = document.getElementById('employeesList');
+          tbody.innerHTML = '';
+          employees.forEach(emp => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${emp.name}</td>
+              <td>${emp.employee_number}</td>
+              <td>${emp.job_title}</td>
+              <td>${emp.branch}</td>
+              <td>
+                <button class="btn btn-warning" onclick="editEmployee(${emp.id})">تعديل</button>
+                <button class="btn btn-danger" onclick="deleteEmployee(${emp.id})">حذف</button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        })
+        .catch(err => {
+          console.error('خطأ في جلب الموظفين:', err);
+          alert('فشل في جلب الموظفين');
+        });
+    }
+
+    function editEmployee(id) {
+      window.location.href = `manage-employees.html?employeeId=${id}`;
+    }
+
+    function deleteEmployee(id) {
+      if (confirm('هل أنت متأكد من حذف هذا الموظف؟')) {
+        fetch(`/api/employees/${id}`, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' }
+        })
+        .then(res => {
+          if (res.ok) {
+            alert('تم الحذف بنجاح');
+            loadEmployees();
+          } else {
+            alert('فشل في الحذف');
+          }
+        })
+        .catch(err => {
+          console.error('خطأ في الحذف:', err);
+          alert('اتصال غير متاح');
+        });
+      }
+    }
+
+    // === إدارة أدوات التقييم ===
+    function loadTools() {
+      fetch('/api/evaluation-tools')
+        .then(res => res.json())
+        .then(tools => {
+          const tbody = document.getElementById('toolsList');
+          tbody.innerHTML = '';
+          tools.forEach(tool => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${tool.name}</td>
+              <td>${tool.description}</td>
+              <td>
+                <button class="btn btn-warning" onclick="editTool(${tool.id})">تعديل</button>
+                <button class="btn btn-danger" onclick="deleteTool(${tool.id})">حذف</button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        })
+        .catch(err => {
+          console.error('خطأ في جلب الأدوات:', err);
+          alert('فشل في جلب الأدوات');
+        });
+    }
+
+    function editTool(id) {
+      window.location.href = `manage-tools.html?toolId=${id}`;
+    }
+
+    function deleteTool(id) {
+      if (confirm('هل أنت متأكد من حذف هذه الأداة؟')) {
+        fetch(`/api/evaluation-tools/${id}`, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' }
+        })
+        .then(res => {
+          if (res.ok) {
+            alert('تم الحذف بنجاح');
+            loadTools();
+          } else {
+            alert('فشل في الحذف');
+          }
+        })
+        .catch(err => {
+          console.error('خطأ في الحذف:', err);
+          alert('اتصال غير متاح');
+        });
+      }
+    }
+  </script>
+</body>
+</html>

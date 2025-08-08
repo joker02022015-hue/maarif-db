@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة الموظفين | نظام منارات الأداء</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .container { max-width: 1000px; margin: 20px auto; }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; margin-bottom: 5px; color: #ddd; }
+    .form-control { width: 100%; padding: 10px; border: 1px solid #555; border-radius: 8px; background: #222; color: white; }
+    .btn { padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; margin: 5px; font-size: 14px; }
+    .btn-success { background: #27ae60; color: white; }
+    .btn-danger { background: #e74c3c; color: white; }
+    .profile { display: none; }
+    .sidebar .menu ul li a[href="manage-employees.html"] { font-weight: bold; color: #3498db; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <div class="logo"><img src="images/logo.png" alt="Logo" class="logo-img"></div>
+      <nav class="menu">
+        <ul>
+          <li><a href="index.html"><i class="fas fa-home"></i><span>الرئيسية</span></a></li>
+          <li><a href="admin-panel.html"><i class="fas fa-arrow-left"></i><span>السابق</span></a></li>
+          <li><a href="#" onclick="saveEmployee()" id="saveLink"><i class="fas fa-save"></i><span>حفظ</span></a></li>
+          <li><a href="admin-panel.html"><i class="fas fa-times"></i><span>إلغاء</span></a></li>
+        </ul>
+      </nav>
+      <div class="profile">
+        <div class="avatar"><img src="avatar.png" alt="صورة المستخدم"></div>
+        <div class="user-info">
+          <h3 id="userName">مُستخدم</h3>
+          <p id="userRole">مدير</p>
+        </div>
+      </div>
+    </aside>
+    <main class="content" style="margin-right: 250px;">
+      <header><h1 id="pageTitle">إضافة موظف جديد</h1></header>
+      
+      <form id="employeeForm" style="background: #1a1a1a; padding: 20px; border-radius: 10px;">
+        <input type="hidden" id="employeeId">
+        <div class="form-group">
+          <label>الاسم الكامل</label>
+          <input type="text" id="employeeName" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>رقم الموظف</label>
+          <input type="text" id="employeeNumber" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>الوظيفة</label>
+          <input type="text" id="employeeJob" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>الفرع</label>
+          <input type="text" id="employeeBranch" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>الفئة (معلم، إداري، إلخ)</label>
+          <input type="text" id="employeeCategory" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>التخصص</label>
+          <input type="text" id="employeeSpecialty" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="employeeEmail" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>رقم الجوال</label>
+          <input type="text" id="employeePhone" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>تاريخ التعيين</label>
+          <input type="date" id="employeeHireDate" class="form-control">
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    const employeeForm = document.getElementById('employeeForm');
+    const pageTitle = document.getElementById('pageTitle');
+    const urlParams = new URLSearchParams(window.location.search);
+    const employeeId = urlParams.get('employeeId');
+
+    // تحديد ما إذا كنا في وضع "تعديل" أو "إضافة"
+    if (employeeId) {
+      pageTitle.textContent = 'تعديل موظف';
+      loadEmployeeData();
+    }
+
+    // تحميل بيانات الموظف للتعديل
+    async function loadEmployeeData() {
+      console.log('جارٍ جلب بيانات الموظف برقم:', employeeId);
+      
+      try {
+        const res = await fetch(`/api/employees/${employeeId}`);
+        console.log('الاستجابة من السيرفر:', res.status, res.statusText);
+        
+        if (!res.ok) {
+          if (res.status === 404) {
+            throw new Error('الموظف غير موجود (404)');
+          } else {
+            throw new Error(`HTTP ${res.status}`);
+          }
+        }
+
+        const emp = await res.json();
+        console.log('البيانات المستلمة:', emp);
+        
+        // التحقق من وجود البيانات
+        if (!emp || Object.keys(emp).length === 0) {
+          throw new Error('لا توجد بيانات للموظف');
+        }
+
+        // ملء الحقول
+        document.getElementById('employeeId').value = emp.id;
+        document.getElementById('employeeName').value = emp.name || '';
+        document.getElementById('employeeNumber').value = emp.employee_number || '';
+        document.getElementById('employeeJob').value = emp.job_title || '';
+        document.getElementById('employeeBranch').value = emp.branch || '';
+        document.getElementById('employeeCategory').value = emp.category || '';
+        document.getElementById('employeeSpecialty').value = emp.specialty || '';
+        document.getElementById('employeeEmail').value = emp.email || '';
+        document.getElementById('employeePhone').value = emp.phone || '';
+        document.getElementById('employeeHireDate').value = emp.hire_date || '';
+
+      } catch (err) {
+        console.error('فشل في جلب بيانات الموظف:', err);
+        alert(`فشل في جلب بيانات الموظف: ${err.message}\n\nراجع الكونسول (F12) لمزيد من التفاصيل.`);
+        window.location.href = 'admin-panel.html';
+      }
+    }
+
+    // حفظ (إضافة أو تعديل)
+    async function saveEmployee() {
+      const id = document.getElementById('employeeId').value;
+      const method = id ? 'PUT' : 'POST';
+      const url = id ? `/api/employees/${id}` : '/api/employees';
+
+      const data = {
+        name: document.getElementById('employeeName').value,
+        employee_number: document.getElementById('employeeNumber').value,
+        job_title: document.getElementById('employeeJob').value,
+        branch: document.getElementById('employeeBranch').value,
+        category: document.getElementById('employeeCategory').value,
+        specialty: document.getElementById('employeeSpecialty').value,
+        email: document.getElementById('employeeEmail').value,
+        phone: document.getElementById('employeePhone').value,
+        hire_date: document.getElementById('employeeHireDate').value
+      };
+
+      try {
+        const res = await fetch(url, {
+          method: method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        if (res.ok) {
+          alert(`تم ${id ? 'تعديل' : 'إضافة'} الموظف بنجاح`);
+          window.location.href = 'admin-panel.html';
+        } else {
+          const error = await res.json();
+          alert(`فشل في الحفظ: ${error.message}`);
+        }
+      } catch (err) {
+        alert('اتصال غير متاح. تأكد من تشغيل السيرفر.');
+      }
+    }
+
+    // دعم زر "حفظ" في الشريط الجانبي
+    document.getElementById('saveLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      saveEmployee();
+    });
+
+    // تحميل بيانات الموظف عند البدء (إذا كان في وضع تعديل)
+    if (employeeId) {
+      loadEmployeeData();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة التحكم الإدارية | نظام منارات الأداء</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* تخصيص الشريط الجانبي */
+    .sidebar .menu ul li.admin {
+      background: rgba(255, 255, 255, 0.1);
+      border-right: 4px solid #3498db;
+    }
+
+    .sidebar .menu ul li.admin a {
+      color: #3498db;
+      font-weight: 600;
+    }
+
+    /* تبويبات الإدارة */
+    .tab-content {
+      display: none;
+      padding: 20px;
+      margin: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+      font-size: 14px;
+    }
+    .btn {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      margin: 5px;
+    }
+    .btn-primary {
+      background: #3498db;
+      color: white;
+    }
+    .btn-success {
+      background: #27ae60;
+      color: white;
+    }
+    .btn-danger {
+      background: #e74c3c;
+      color: white;
+    }
+    .btn-warning {
+      background: #f39c12;
+      color: white;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    table th, table td {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 12px;
+      text-align: right;
+      color: white;
+    }
+    table th {
+      background: rgba(52, 152, 219, 0.2);
+    }
+    .table-container {
+      margin: 20px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 6px;
+    }
+    .criterion-input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <div class="logo"><img src="images/logo.png" alt="Logo" class="logo-img"></div>
+      <nav class="menu">
+        <ul>
+          <li><a href="index.html"><i class="fas fa-home"></i><span>الرئيسية</span></a></li>
+          <li class="active admin"><a href="#"><i class="fas fa-cogs"></i><span>الإدارة</span></a></li>
+          <li><a href="#" onclick="showTab('users')"><i class="fas fa-users"></i><span>المستخدمون</span></a></li>
+          <li><a href="#" onclick="showTab('employees')"><i class="fas fa-user-tie"></i><span>الموظفون</span></a></li>
+          <li><a href="#" onclick="showTab('tools')"><i class="fas fa-toolbox"></i><span>أدوات التقييم</span></a></li>
+        </ul>
+      </nav>
+      <div class="profile">
+        <div class="avatar"><img src="avatar.png" alt="صورة المستخدم"></div>
+        <div class="user-info">
+          <h3 id="userName">جارٍ التحميل...</h3>
+          <p id="userRole">مُستخدم</p>
+        </div>
+      </div>
+    </aside>
+    <main class="content">
+      <header><h1>لوحة التحكم الإدارية</h1></header>
+
+      <!-- تبويب: المستخدمون -->
+      <div id="users" class="tab-content active">
+        <h3>إدارة المستخدمين</h3>
+        <form id="userForm">
+          <input type="hidden" id="userId">
+          <div class="form-group">
+            <label>الاسم الكامل</label>
+            <input type="text" id="userNameInput" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>البريد الإلكتروني</label>
+            <input type="email" id="userEmail" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>الدور</label>
+            <select id="userRoleInput" class="form-control" required>
+              <option value="admin">مدير</option>
+              <option value="evaluator">مقيم</option>
+              <option value="employee">موظف</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>كلمة المرور (اتركها فارغة للحفاظ على القديمة)</label>
+            <input type="password" id="userPassword" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>تأكيد كلمة المرور</label>
+            <input type="password" id="userPasswordConfirm" class="form-control">
+          </div>
+          <button type="submit" class="btn btn-success">حفظ</button>
+          <button type="button" class="btn btn-danger" onclick="resetUserForm()">إلغاء</button>
+        </form>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>الاسم</th>
+                <th>البريد</th>
+                <th>الدور</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="usersList"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- تبويب: الموظفون -->
+      <div id="employees" class="tab-content">
+        <h3>إدارة الموظفين</h3>
+        <form id="employeeForm">
+          <input type="hidden" id="employeeId">
+          <div class="form-group">
+            <label>الاسم الكامل</label>
+            <input type="text" id="employeeName" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>رقم الموظف</label>
+            <input type="text" id="employeeNumber" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>الوظيفة</label>
+            <input type="text" id="employeeJob" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>الفرع</label>
+            <input type="text" id="employeeBranch" class="form-control" required>
+          </div>
+          <button type="submit" class="btn btn-success">حفظ</button>
+          <button type="button" class="btn btn-danger" onclick="resetEmployeeForm()">إلغاء</button>
+        </form>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>الاسم</th>
+                <th>الرقم</th>
+                <th>الوظيفة</th>
+                <th>الفرع</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="employeesList"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- تبويب: أدوات التقييم -->
+      <div id="tools" class="tab-content">
+        <h3>إدارة أدوات التقييم</h3>
+        <form id="toolForm">
+          <input type="hidden" id="toolId">
+          <div class="form-group">
+            <label>اسم الأداة</label>
+            <input type="text" id="toolName" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label>الوصف</label>
+            <textarea id="toolDescription" class="form-control" rows="3"></textarea>
+          </div>
+          <button type="submit" class="btn btn-success">حفظ</button>
+          <button type="button" class="btn btn-danger" onclick="resetToolForm()">إلغاء</button>
+        </form>
+
+        <div id="criteriaSection" style="margin-top: 20px; display: none;">
+          <h4>بنود التقييم (1-25)</h4>
+          <div class="item-list" id="criteriaList"></div>
+          <button class="btn btn-primary" onclick="addCriterion()">+ إضافة بند</button>
+          <button class="btn btn-success" onclick="saveCriteria()">حفظ البنود</button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>الاسم</th>
+                <th>الوصف</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="toolsList"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      loadUserData();
+      checkAdminAccess();
+      loadUsers();
+      loadEmployees();
+      loadTools();
+    });
+
+    function loadUserData() {
+      const user = JSON.parse(localStorage.getItem('user'));
+      if (user) {
+        document.getElementById('userName').textContent = user.name;
+        document.getElementById('userRole').textContent = user.role === 'admin' ? 'مدير' : user.role;
+      }
+    }
+
+    function checkAdminAccess() {
+      const user = JSON.parse(localStorage.getItem('user'));
+      if (!user || user.role !== 'admin') {
+        alert('غير مصرح لك بالوصول إلى هذه الصفحة');
+        window.location.href = 'index.html';
+      }
+    }
+
+    // === إدارة المستخدمين ===
+    function loadUsers() {
+      fetch('/api/users')
+        .then(res => res.json())
+        .then(users => {
+          const tbody = document.getElementById('usersList');
+          tbody.innerHTML = '';
+          users.forEach(user => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${user.name}</td>
+              <td>${user.email}</td>
+              <td>${user.role}</td>
+              <td>
+                <button class="btn btn-warning" onclick="editUser(${user.id})">تعديل</button>
+                <button class="btn btn-danger" onclick="deleteUser(${user.id})">حذف</button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        })
+        .catch(err => {
+          console.error('فشل في تحميل المستخدمين:', err);
+          alert('فشل في تحميل المستخدمين');
+        });
+    }
+
+    document.getElementById('userForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const id = document.getElementById('userId').value;
+      const password = document.getElementById('userPassword').value;
+      const confirm = document.getElementById('userPasswordConfirm').value;
+
+      if (password && password !== confirm) {
+        alert('كلمتا المرور غير متطابقتين');
+        return;
+      }
+
+      const method = id ? 'PUT' : 'POST';
+      const url = id ? `/api/users/${id}` : '/api/users';
+
+      const data = {
+        name: document.getElementById('userNameInput').value,
+        email: document.getElementById('userEmail').value,
+        role: document.getElementById('userRoleInput').value
+      };
+      if (password) data.password = password;
+
+      fetch(url, {
+        method: method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(res => res.json())
+      .then(() => {
+        loadUsers();
+        resetUserForm();
+        alert('تم الحفظ بنجاح');
+      })
+      .catch(err => {
+        console.error('خطأ في الحفظ:', err);
+        alert('فشل في الحفظ');
+      });
+    });
+
+    function editUser(id) {
+      fetch(`/api/users/${id}`)
+        .then(res => res.json())
+        .then(user => {
+          document.getElementById('userId').value = user.id;
+          document.getElementById('userNameInput').value = user.name;
+          document.getElementById('userEmail').value = user.email;
+          document.getElementById('userRoleInput').value = user.role;
+          document.getElementById('userPassword').value = '';
+          document.getElementById('userPasswordConfirm').value = '';
+        })
+        .catch(err => {
+          console.error('فشل في جلب المستخدم:', err);
+          alert('فشل في جلب بيانات المستخدم');
+        });
+    }
+
+    function deleteUser(id) {
+      if (confirm('هل أنت متأكد من حذف هذا المستخدم؟')) {
+        fetch(`/api/users/${id}`, { method: 'DELETE' })
+          .then(() => loadUsers())
+          .catch(() => alert('فشل في الحذف'));
+      }
+    }
+
+    function resetUserForm() {
+      document.getElementById('userForm').reset();
+      document.getElementById('userId').value = '';
+    }
+
+    // === إدارة الموظفين ===
+    function loadEmployees() {
+      fetch('/api/employees')
+        .then(res => res.json())
+        .then(employees => {
+          const tbody = document.getElementById('employeesList');
+          tbody.innerHTML = '';
+          employees.forEach(emp => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${emp.name}</td>
+              <td>${emp.employee_number}</td>
+              <td>${emp.job_title}</td>
+              <td>${emp.branch}</td>
+              <td>
+                <button class="btn btn-warning" onclick="editEmployee(${emp.id})">تعديل</button>
+                <button class="btn btn-danger" onclick="deleteEmployee(${emp.id})">حذف</button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        })
+        .catch(err => {
+          console.error('فشل في تحميل الموظفين:', err);
+          alert('فشل في تحميل الموظفين');
+        });
+    }
+
+    document.getElementById('employeeForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const id = document.getElementById('employeeId').value;
+      const method = id ? 'PUT' : 'POST';
+      const url = id ? `/api/employees/${id}` : '/api/employees';
+
+      const data = {
+        name: document.getElementById('employeeName').value,
+        employee_number: document.getElementById('employeeNumber').value,
+        job_title: document.getElementById('employeeJob').value,
+        branch: document.getElementById('employeeBranch').value
+      };
+
+      fetch(url, {
+        method: method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(res => res.json())
+      .then(() => {
+        loadEmployees();
+        resetEmployeeForm();
+        alert('تم الحفظ بنجاح');
+      })
+      .catch(err => {
+        console.error('خطأ في الحفظ:', err);
+        alert('فشل في الحفظ');
+      });
+    });
+
+    function editEmployee(id) {
+      fetch(`/api/employees/${id}`)
+        .then(res => res.json())
+        .then(emp => {
+          document.getElementById('employeeId').value = emp.id;
+          document.getElementById('employeeName').value = emp.name;
+          document.getElementById('employeeNumber').value = emp.employee_number;
+          document.getElementById('employeeJob').value = emp.job_title;
+          document.getElementById('employeeBranch').value = emp.branch;
+        })
+        .catch(err => {
+          console.error('فشل في جلب الموظف:', err);
+          alert('فشل في جلب بيانات الموظف');
+        });
+    }
+
+    function deleteEmployee(id) {
+      if (confirm('هل أنت متأكد من حذف هذا الموظف؟')) {
+        fetch(`/api/employees/${id}`, { method: 'DELETE' })
+          .then(() => loadEmployees())
+          .catch(() => alert('فشل في الحذف'));
+      }
+    }
+
+    function resetEmployeeForm() {
+      document.getElementById('employeeForm').reset();
+      document.getElementById('employeeId').value = '';
+    }
+
+    // === إدارة أدوات التقييم ===
+    function loadTools() {
+      fetch('/api/evaluation-tools')
+        .then(res => res.json())
+        .then(tools => {
+          const tbody = document.getElementById('toolsList');
+          tbody.innerHTML = '';
+          tools.forEach(tool => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>${tool.name}</td>
+              <td>${tool.description}</td>
+              <td>
+                <button class="btn btn-warning" onclick="editTool(${tool.id})">تعديل</button>
+                <button class="btn btn-danger" onclick="deleteTool(${tool.id})">حذف</button>
+                <button class="btn btn-primary" onclick="loadCriteria(${tool.id})">البنود</button>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        })
+        .catch(err => {
+          console.error('فشل في تحميل الأدوات:', err);
+          alert('فشل في تحميل أدوات التقييم');
+        });
+    }
+
+    document.getElementById('toolForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const id = document.getElementById('toolId').value;
+      const method = id ? 'PUT' : 'POST';
+      const url = id ? `/api/evaluation-tools/${id}` : '/api/evaluation-tools';
+
+      const data = {
+        name: document.getElementById('toolName').value,
+        description: document.getElementById('toolDescription').value
+      };
+
+      fetch(url, {
+        method: method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(res => res.json())
+      .then(() => {
+        loadTools();
+        resetToolForm();
+        alert('تم الحفظ بنجاح');
+      })
+      .catch(err => {
+        console.error('خطأ في الحفظ:', err);
+        alert('فشل في الحفظ');
+      });
+    }
+
+    function editTool(id) {
+      fetch(`/api/evaluation-tools/${id}`)
+        .then(res => res.json())
+        .then(tool => {
+          document.getElementById('toolId').value = tool.id;
+          document.getElementById('toolName').value = tool.name;
+          document.getElementById('toolDescription').value = tool.description;
+        })
+        .catch(err => {
+          console.error('فشل في جلب الأداة:', err);
+          alert('فشل في جلب بيانات الأداة');
+        });
+    }
+
+    function deleteTool(id) {
+      if (confirm('هل أنت متأكد من حذف هذه الأداة؟')) {
+        fetch(`/api/evaluation-tools/${id}`, { method: 'DELETE' })
+          .then(() => loadTools())
+          .catch(() => alert('فشل في الحذف'));
+      }
+    }
+
+    function resetToolForm() {
+      document.getElementById('toolForm').reset();
+      document.getElementById('toolId').value = '';
+      document.getElementById('criteriaSection').style.display = 'none';
+    }
+
+    function loadCriteria(toolId) {
+      fetch(`/api/evaluation-items/${toolId}`)
+        .then(res => res.json())
+        .then(items => {
+          document.getElementById('criteriaSection').style.display = 'block';
+          const list = document.getElementById('criteriaList');
+          list.innerHTML = '';
+          items.forEach((text, index) => {
+            if (!text || text.trim() === '') return;
+            const div = document.createElement('div');
+            div.className = 'item-row';
+            div.innerHTML = `
+              <label>البند ${index + 1}:</label>
+              <input type="text" value="${text}" class="criterion-input" data-index="${index + 1}">
+            `;
+            list.appendChild(div);
+          });
+          window.currentToolId = toolId;
+        })
+        .catch(err => {
+          console.error('فشل في جلب البنود:', err);
+          alert('فشل في جلب البنود');
+        });
+    }
+
+    function addCriterion() {
+      const list = document.getElementById('criteriaList');
+      const count = list.children.length + 1;
+      if (count > 25) return;
+      const div = document.createElement('div');
+      div.className = 'item-row';
+      div.innerHTML = `
+        <label>البند ${count}:</label>
+        <input type="text" placeholder="أدخل نص البند" class="criterion-input" data-index="${count}">
+      `;
+      list.appendChild(div);
+    }
+
+    function saveCriteria() {
+      const inputs = document.querySelectorAll('#criteriaList input');
+      const items = {};
+      inputs.forEach(input => {
+        const index = input.dataset.index;
+        items[`item${index}_text`] = input.value;
+      });
+
+      fetch(`/api/evaluation-items/${window.currentToolId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(items)
+      })
+      .then(res => res.json())
+      .then(() => {
+        alert('تم حفظ بنود التقييم بنجاح');
+      })
+      .catch(err => {
+        console.error('فشل في الحفظ:', err);
+        alert('فشل في حفظ البنود');
+      });
+    }
+
+    // === تبويبات ===
+    function showTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      document.getElementById(tabId).classList.add('active');
+    }
+  </script>
+</body>
+</html>

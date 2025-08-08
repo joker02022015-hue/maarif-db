@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة المستخدمين | نظام منارات الأداء</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .container { max-width: 1000px; margin: 20px auto; }
+    .form-group { margin-bottom: 15px; }
+    .form-group label { display: block; margin-bottom: 5px; color: #ddd; }
+    .form-control { width: 100%; padding: 10px; border: 1px solid #555; border-radius: 8px; background: #222; color: white; }
+    .btn { padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; margin: 5px; font-size: 14px; }
+    .btn-success { background: #27ae60; color: white; }
+    .btn-danger { background: #e74c3c; color: white; }
+    .profile { display: none; }
+    .sidebar .menu ul li a[href="manage-users.html"] { font-weight: bold; color: #3498db; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <div class="logo"><img src="images/logo.png" alt="Logo" class="logo-img"></div>
+      <nav class="menu">
+        <ul>
+          <li><a href="index.html"><i class="fas fa-home"></i><span>الرئيسية</span></a></li>
+          <li><a href="admin-panel.html"><i class="fas fa-arrow-left"></i><span>السابق</span></a></li>
+          <li><a href="#" onclick="saveUser()" id="saveLink"><i class="fas fa-save"></i><span>حفظ</span></a></li>
+          <li><a href="admin-panel.html"><i class="fas fa-times"></i><span>إلغاء</span></a></li>
+        </ul>
+      </nav>
+      <div class="profile">
+        <div class="avatar"><img src="avatar.png" alt="صورة المستخدم"></div>
+        <div class="user-info">
+          <h3 id="userName">مُستخدم</h3>
+          <p id="userRole">مدير</p>
+        </div>
+      </div>
+    </aside>
+    <main class="content" style="margin-right: 250px;">
+      <header><h1 id="pageTitle">إضافة مستخدم جديد</h1></header>
+      
+      <form id="userForm" style="background: #1a1a1a; padding: 20px; border-radius: 10px;">
+        <input type="hidden" id="userId">
+        <div class="form-group">
+          <label>الاسم الكامل</label>
+          <input type="text" id="userNameInput" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="userEmail" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>الدور</label>
+          <select id="userRoleInput" class="form-control" required>
+            <option value="admin">مدير</option>
+            <option value="teacher">معلم</option>
+            <option value="evaluator">مقيم</option>
+            <option value="employee">موظف</option>
+            <option value="external">خارجي</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>كلمة المرور</label>
+          <input type="password" id="userPassword" class="form-control" placeholder="اتركها فارغة للحفاظ على القديمة">
+        </div>
+        <div class="form-group">
+          <label>تأكيد كلمة المرور</label>
+          <input type="password" id="userPasswordConfirm" class="form-control">
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    const userForm = document.getElementById('userForm');
+    const pageTitle = document.getElementById('pageTitle');
+    const urlParams = new URLSearchParams(window.location.search);
+    const userId = urlParams.get('userId');
+
+    // تحديد ما إذا كنا في وضع "تعديل" أو "إضافة"
+    if (userId) {
+      pageTitle.textContent = 'تعديل مستخدم';
+      loadUserData();
+    } else {
+      document.getElementById('userPassword').required = true;
+    }
+
+    // تحميل بيانات المستخدم للتعديل
+    async function loadUserData() {
+      try {
+        const res = await fetch(`/api/users/${userId}`);
+        if (!res.ok) throw new Error('المستخدم غير موجود');
+        const user = await res.json();
+        
+        document.getElementById('userId').value = user.id;
+        document.getElementById('userNameInput').value = user.name;
+        document.getElementById('userEmail').value = user.email;
+        document.getElementById('userRoleInput').value = user.role;
+        document.getElementById('userPassword').required = false; // لا يطلب كلمة مرور عند التعديل
+      } catch (err) {
+        console.error('فشل في جلب بيانات المستخدم:', err);
+        alert('فشل في جلب بيانات المستخدم. قد يكون المستخدم محذوفًا.');
+        window.location.href = 'admin-panel.html';
+      }
+    }
+
+    // حفظ (إضافة أو تعديل)
+    async function saveUser() {
+      const id = document.getElementById('userId').value;
+      const password = document.getElementById('userPassword').value;
+      const confirm = document.getElementById('userPasswordConfirm').value;
+
+      if (password && password !== confirm) {
+        alert('كلمتا المرور غير متطابقتين');
+        return;
+      }
+
+      const method = id ? 'PUT' : 'POST';
+      const url = id ? `/api/users/${id}` : '/api/users';
+
+      const data = {
+        name: document.getElementById('userNameInput').value,
+        email: document.getElementById('userEmail').value,
+        role: document.getElementById('userRoleInput').value
+      };
+      if (password) data.password = password;
+
+      try {
+        const res = await fetch(url, {
+          method: method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        if (res.ok) {
+          alert(`تم ${id ? 'تعديل' : 'إضافة'} المستخدم بنجاح`);
+          window.location.href = 'admin-panel.html';
+        } else {
+          const error = await res.json();
+          alert(`فشل في الحفظ: ${error.message}`);
+        }
+      } catch (err) {
+        alert('اتصال غير متاح. تأكد من تشغيل السيرفر.');
+      }
+    }
+
+    // دعم زر "حفظ" في الشريط الجانبي
+    document.getElementById('saveLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      saveUser();
+    });
+
+    // تحميل بيانات المستخدم عند البدء (إذا كان في وضع تعديل)
+    if (userId) {
+      loadUserData();
+    }
+  </script>
+</body>
+</html>

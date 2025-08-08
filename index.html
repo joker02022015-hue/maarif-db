@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نظام منارات الأداء</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* منع تغيير لون النص وتحت الخط للروابط */
+    a {
+      color: inherit !important;
+      text-decoration: none !important;
+    }
+    a:hover, a:focus, a:active {
+      color: inherit !important;
+      text-decoration: none !important;
+    }
+    .card h3 a:hover {
+      color: inherit !important;
+    }
+
+    /* تحسين تأثير الكروت */
+    .card {
+      transition: all 0.5s ease;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+    /* تحسين عناصر التقييم */
+    .review-item {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 10px;
+      border-left: 4px solid #3498db;
+      transition: all 0.3s ease;
+    }
+    .review-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateX(5px);
+    }
+    .review-rating {
+      color: #f39c12;
+      font-size: 1.2em;
+      margin: 8px 0;
+    }
+    .loading-placeholder {
+      text-align: center;
+      color: #aaa;
+      padding: 40px;
+    }
+    .loading-placeholder i {
+      font-size: 2em;
+      margin-bottom: 10px;
+    }
+    /* إخفاء underline من القوائم */
+    .menu a {
+      text-decoration: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <div class="logo">
+        <img src="images/logo.png" alt="Logo" class="logo-img"> 
+      </div>
+      <nav class="menu">
+        <ul>
+          <li class="active">
+            <a href="#">
+              <i class="fas fa-home"></i>
+              <span> الرئيسيــة Home </span>
+            </a>
+          </li>
+          <li>
+            <a href="#">
+              <i class="fas fa-compass"></i>
+              <span>استكشف Explore </span>
+            </a>
+          </li>
+          <li>
+            <a href="#">
+              <i class="fas fa-chart-simple"></i>
+              <span>تقييمات Reviews </span>
+            </a>
+          </li>
+          <li>
+            <a href="#">
+              <i class="fas fa-message"></i>
+              <span>تنبيهات Messages</span>
+            </a>
+          </li>
+          <li>
+            <a href="#">
+              <i class="fas fa-folder"></i>
+              <span>انجازات Projects</span>
+            </a>
+          </li>
+          <li>
+            <a href="#">
+              <i class="fas fa-bookmark"></i>
+              <span>ملاحظات Notes</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <div class="profile">
+        <div class="avatar">
+          <img src="images/user.png" alt="Profile" class="logo-img">
+        </div>
+        <div class="user-info">
+          <h3 id="userName">جارٍ التحميل...</h3>
+          <p id="userRole">مُستخدم</p>
+        </div>
+      </div>
+    </aside>
+    <main class="content">
+      <header>
+        <h1>مرحبًا بكم في نظام منارات الأداء <br>
+          Welcome to Performance Beacons System
+        </h1>
+        <p>لمتابعة الآداء والتطور بفروع معارف بالمنطقة الشرقية <br> 
+          Monitoring performance and development in Maaref branches in the Eastern Province.
+        </p>
+      </header>
+
+      <!-- الصفحة الرئيسية -->
+      <div class="card-container tab-content active" id="home">
+        <a href="employee-evaluation.html" class="card">
+          <div class="card-icon">
+            <i class="fas fa-check-circle"></i>
+          </div>
+          <div class="card-info">
+            <h3>تقييم المعلمين</h3>
+            <p>تقييم أداء المعلمين من قبل المشرفين</p>
+          </div>
+        </a>
+        <a href="evaluations.html" class="card">
+          <div class="card-icon">
+            <i class="fas fa-clock"></i>
+          </div>
+          <div class="card-info">
+            <h3>عرض التقييمات</h3>
+            <p>استعراض جميع التقييمات السابقة</p>
+          </div>
+        </a>
+        <a href="admin-panel.html" class="card">
+          <div class="card-icon">
+            <i class="fas fa-users"></i>
+          </div>
+          <div class="card-info">
+            <h3>لوحة تحكم الإدارة</h3>
+            <p>إضافة وحدف وتعديل  المحتوي </p>
+          </div>
+        </a>
+      </div>
+
+      <!-- استكشف -->
+      <div class="card-container tab-content" id="explore" style="display:none;">
+        <div class="card">
+          <div class="card-icon">
+            <i class="fas fa-compass"></i>
+          </div>
+          <div class="card-info">
+            <h3>استكشاف أداء المعلمين</h3>
+            <p>عرض الإحصائيات والتقارير</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-icon">
+            <i class="fas fa-compass"></i>
+          </div>
+          <div class="card-info">
+            <h3>استكشاف أداء القادة</h3>
+            <p>تحليل أداء رؤساء الأقسام</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-icon">
+            <i class="fas fa-compass"></i>
+          </div>
+          <div class="card-info">
+            <h3>استكشاف الأنشطة</h3>
+            <p>تقييم الأنشطة الطلابية</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- تقييمات -->
+      <div class="tab-content" id="reviews" style="display:none;">
+        <div class="reviews-container">
+          <h2><i class="fas fa-star"></i> تقارير التقييمات</h2>
+          <div class="review-filters">
+            <div class="filter-group">
+              <label for="branch-filter">الفروع:</label>
+              <select id="branch-filter">
+                <option value="all">جميع الفروع</option>
+                <!-- سيتم ملؤها ديناميكيًا -->
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="date-filter">الفترة:</label>
+              <select id="date-filter">
+                <option value="all">كل الفترات</option>
+                <option value="week">آخر أسبوع</option>
+                <option value="month">آخر شهر</option>
+              </select>
+            </div>
+          </div>
+          <div class="review-stats">
+            <div class="stat-card">
+              <div class="stat-icon" style="background-color: #4CAF50;">
+                <i class="fas fa-check-circle"></i>
+              </div>
+              <div class="stat-info">
+                <h3 id="completed-evals">0</h3>
+                <p>تقييم مكتمل</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon" style="background-color: #2196F3;">
+                <i class="fas fa-clock"></i>
+              </div>
+              <div class="stat-info">
+                <h3 id="pending-evals">0</h3>
+                <p>قيد الانتظار</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon" style="background-color: #FF9800;">
+                <i class="fas fa-chart-line"></i>
+              </div>
+              <div class="stat-info">
+                <h3 id="avg-rating">0.0</h3>
+                <p>متوسط التقييم</p>
+              </div>
+            </div>
+          </div>
+          <div class="reviews-list" id="reviews-list">
+            <div class="loading-placeholder">
+              <i class="fas fa-spinner fa-spin"></i>
+              <p>جاري تحميل التقييمات...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- تنبيهات -->
+      <div class="card-container tab-content" id="messages" style="display:none;">
+        <div class="card">
+          <div class="card-icon">
+            <i class="fas fa-envelope"></i>
+          </div>
+          <div class="card-info">
+            <h3>Urgent Messages</h3>
+            <p>رسائل عاجلة من الإدارة</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-icon">
+            <i class="fas fa-bell"></i>
+          </div>
+          <div class="card-info">
+            <h3>Reminders</h3>
+            <p>تذكيرات وتنبيهات مهمة</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-icon">
+            <i class="fas fa-comments"></i>
+          </div>
+          <div class="card-info">
+            <h3>General Messages</h3>
+            <p>رسائل عامة لجميع المستخدمين</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- إنجازات -->
+      <div class="card-container tab-content" id="projects" style="display:none;">
+        <div class="card">
+          <div class="card-icon">
+            <i class="fas fa-folder-open"></i>
+          </div>
+          <div class="card-info">
+            <h3>Completed Projects</h3>
+            <p>المشاريع المنجزة خلال العام</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-icon">
+            <i class="fas fa-trophy"></i>
+          </div>
+          <div class="card-info">
+            <h3>School Achievements</h3>
+            <p>أبرز الإنجازات التعليمية</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-icon">
+            <i class="fas fa-award"></i>
+          </div>
+          <div class="card-info">
+            <h3>Department Goals</h3>
+            <p>تحقيق أهداف القسم</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ملاحظات -->
+      <div class="card-container tab-content" id="notes" style="display:none;">
+        <div class="card">
+          <div class="card-icon">
+            <i class="fas fa-sticky-note"></i>
+          </div>
+          <div class="card-info">
+            <h3>Important Notes</h3>
+            <p>ملاحظات عامة للمعلمين</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-icon">
+            <i class="fas fa-edit"></i>
+          </div>
+          <div class="card-info">
+            <h3>Observations</h3>
+            <p>ملاحظات ومقترحات للتطوير</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-icon">
+            <i class="fas fa-thumbtack"></i>
+          </div>
+          <div class="card-info">
+            <h3>Pinned Notes</h3>
+            <p>ملاحظات مثبتة ومكررة</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // تحقق من تسجيل الدخول
+    document.addEventListener("DOMContentLoaded", function () {
+      if (localStorage.getItem('isLoggedIn') !== 'true') {
+        window.location.href = 'login/login.html';
+      }
+      loadUserData();
+      fetchBranches();
+      setupNavigation();
+    });
+
+    // عرض بيانات المستخدم
+    function loadUserData() {
+      const user = JSON.parse(localStorage.getItem('user'));
+      if (user) {
+        document.getElementById('userName').textContent = user.name;
+        document.getElementById('userRole').textContent = user.role === 'admin' ? 'مدير' : user.role;
+      } else {
+        window.location.href = 'login/login.html';
+      }
+    }
+
+    // جلب الفروع من قاعدة البيانات
+    async function fetchBranches() {
+      try {
+        const response = await fetch('/api/branches');
+        const branches = await response.json();
+        if (response.ok) {
+          const select = document.getElementById('branch-filter');
+          branches.forEach(branch => {
+            const opt = document.createElement('option');
+            opt.value = branch.name;
+            opt.textContent = branch.name;
+            select.appendChild(opt);
+          });
+        }
+      } catch (error) {
+        console.error('فشل في جلب الفروع:', error);
+      }
+    }
+
+    // تفعيل التنقل بين الأقسام
+    function setupNavigation() {
+      const menuItems = document.querySelectorAll('.menu li');
+      const tabContents = document.querySelectorAll('.tab-content');
+
+      function hideAllTabs() {
+        tabContents.forEach(tab => {
+          tab.style.display = 'none';
+          tab.classList.remove('active');
+        });
+      }
+
+      function showTab(tabId) {
+        hideAllTabs();
+        const tab = document.getElementById(tabId);
+        if (tab) {
+          tab.style.display = 'block';
+          tab.classList.add('active');
+        }
+      }
+
+      menuItems.forEach(item => {
+        item.addEventListener('click', () => {
+          menuItems.forEach(i => i.classList.remove('active'));
+          item.classList.add('active');
+
+          const text = item.querySelector('span').textContent.trim();
+          let tabId = '';
+
+          if (text.includes('الرئيسي')) tabId = 'home';
+          else if (text.includes('استكشف')) tabId = 'explore';
+          else if (text.includes('تقييمات')) tabId = 'reviews';
+          else if (text.includes('تنبيهات')) tabId = 'messages';
+          else if (text.includes('انجازات')) tabId = 'projects';
+          else if (text.includes('ملاحظات')) tabId = 'notes';
+
+          showTab(tabId);
+
+          if (tabId === 'reviews') {
+            loadReviews();
+          }
+        });
+      });
+
+      // تحميل التقييمات
+      async function loadReviews() {
+        const reviewsList = document.getElementById('reviews-list');
+        reviewsList.innerHTML = `
+          <div class="loading-placeholder">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>جاري تحميل التقييمات...</p>
+          </div>
+        `;
+
+        try {
+          const response = await fetch('/api/evaluations');
+          const reviews = await response.json();
+
+          filterAndRenderReviews(reviews);
+          setupFilters(reviews);
+        } catch (error) {
+          console.error('Error loading reviews:', error);
+          reviewsList.innerHTML = `
+            <div class="loading-placeholder">
+              <i class="fas fa-exclamation-circle"></i>
+              <p>حدث خطأ في تحميل التقييمات</p>
+            </div>
+          `;
+        }
+      }
+
+      // تصفية وعرض التقييمات
+      function filterAndRenderReviews(allReviews) {
+        const branchFilter = document.getElementById('branch-filter').value;
+        const dateFilter = document.getElementById('date-filter').value;
+        const now = new Date();
+
+        const filteredReviews = allReviews.filter(review => {
+          const branchMatch = branchFilter === 'all' || review.branch === branchFilter;
+          
+          const reviewDate = new Date(review.period_start);
+          const diffTime = now - reviewDate;
+          const diffDays = diffTime / (1000 * 60 * 60 * 24);
+          
+          let dateMatch = true;
+          if (dateFilter === 'week') {
+            dateMatch = diffDays <= 7;
+          } else if (dateFilter === 'month') {
+            dateMatch = diffDays <= 30;
+          }
+
+          return branchMatch && dateMatch;
+        });
+
+        renderReviews(filteredReviews);
+        updateStats(filteredReviews);
+      }
+
+      function renderReviews(reviews) {
+        const container = document.getElementById('reviews-list');
+        
+        if (reviews.length === 0) {
+          container.innerHTML = `
+            <div class="loading-placeholder">
+              <i class="fas fa-info-circle"></i>
+              <p>لا توجد تقييمات متاحة</p>
+            </div>
+          `;
+          return;
+        }
+        
+        container.innerHTML = reviews.map(review => {
+          // حساب متوسط الدرجات
+          let totalScore = 0;
+          let count = 0;
+          for (let i = 1; i <= 25; i++) {
+            const score = review[`item${i}_score`];
+            if (score !== null && score !== undefined) {
+              totalScore += score;
+              count++;
+            }
+          }
+          const avgScore = count > 0 ? (totalScore / count).toFixed(1) : 0;
+
+          return `
+            <div class="review-item" data-branch="${review.branch}" data-date="${review.period_start}">
+              <div class="review-header">
+                <div class="review-title">تقييم الموظف: ${review.employee_name}</div>
+                <div class="review-date">${review.period_start}</div>
+              </div>
+              <div class="review-rating">
+                ★★★★★ (${avgScore})
+              </div>
+              <div class="review-comment">${review.notes || 'لا توجد ملاحظات'}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function updateStats(reviews) {
+        document.getElementById('completed-evals').textContent = reviews.length;
+        document.getElementById('pending-evals').textContent = Math.floor(Math.random() * 5);
+        
+        const avgRating = reviews.length > 0 ? 
+          (reviews.reduce((sum, r) => {
+            let total = 0;
+            let count = 0;
+            for (let i = 1; i <= 25; i++) {
+              if (r[`item${i}_score`] !== null) {
+                total += r[`item${i}_score`];
+                count++;
+              }
+            }
+            return sum + (count > 0 ? total / count : 0);
+          }, 0) / reviews.length).toFixed(1) : 0;
+        
+        document.getElementById('avg-rating').textContent = avgRating;
+      }
+
+      function setupFilters(reviews) {
+        document.getElementById('branch-filter').addEventListener('change', () => filterAndRenderReviews(reviews));
+        document.getElementById('date-filter').addEventListener('change', () => filterAndRenderReviews(reviews));
+      }
+
+      // تفعيل القسم الرئيسي عند التحميل
+      menuItems[0].click();
+    }
+  </script>
+</body>
+</html>
